@@ -23,6 +23,7 @@ eggs/
 .eggs/
 lib/
 lib64/
+mgf_core/
 parts/
 sdist/
 var/
