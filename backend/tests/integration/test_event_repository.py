@@ -1,9 +1,11 @@
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from connection import AsyncSessionLocal
-from models import Event, EventType
-from repositories.event_repository import EventRepository
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.repositories.event_repository import (
+    EventRepository,
+)
+from magnify_core.domain.models import Event, EventType
 
 
 async def test_save_persists_event():

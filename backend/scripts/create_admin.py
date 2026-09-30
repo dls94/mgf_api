@@ -1,10 +1,13 @@
 import asyncio
 from getpass import getpass
 
-from connection import AsyncSessionLocal
-from repositories.artist_repository import ArtistRepository
-from repositories.user_repository import UserRepository
-
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.repositories.artist_repository import (
+    ArtistRepository,
+)
+from magnify_api.infrastructure.database.repositories.user_repository import (
+    UserRepository,
+)
 from magnify_api.infrastructure.security.argon2_password_hasher import (
     Argon2PasswordHasher,
 )

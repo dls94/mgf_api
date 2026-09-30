@@ -1,10 +1,13 @@
 from uuid import uuid4
 
-from connection import AsyncSessionLocal
-from models import Artist
-from models.artist import ArtistModel
-from repositories.artist_repository import ArtistRepository
 from sqlalchemy import select
+
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.models.artist import ArtistModel
+from magnify_api.infrastructure.database.repositories.artist_repository import (
+    ArtistRepository,
+)
+from magnify_core.domain.models import Artist
 
 
 async def test_save_artist_persists_artist_in_database():

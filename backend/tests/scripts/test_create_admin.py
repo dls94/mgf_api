@@ -1,8 +1,8 @@
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
-from models import UserRole
 
+from magnify_core.domain.models import UserRole
 from scripts.create_admin import create_admin, main
 
 

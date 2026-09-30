@@ -3,19 +3,23 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import jwt
-from connection import AsyncSessionLocal
-from dependencies import (
+from fastapi.testclient import TestClient
+
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.dependencies import (
     get_authenticate_user,
     get_token_provider,
 )
-from fastapi.testclient import TestClient
-from models import Artist, User, UserRole
-from repositories.artist_repository import ArtistRepository
-from repositories.user_repository import UserRepository
-
+from magnify_api.infrastructure.database.repositories.artist_repository import (
+    ArtistRepository,
+)
+from magnify_api.infrastructure.database.repositories.user_repository import (
+    UserRepository,
+)
 from magnify_api.infrastructure.security.dependencies import get_authenticated_user
 from magnify_api.infrastructure.security.jwt_token_provider import JwtTokenProvider
 from magnify_api.main import app
+from magnify_core.domain.models import Artist, User, UserRole
 
 client = TestClient(app)
 

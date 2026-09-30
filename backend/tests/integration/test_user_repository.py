@@ -1,11 +1,16 @@
 from uuid import uuid4
 
-from connection import AsyncSessionLocal
-from models import Artist, User, UserRole
-from models.user import UserModel
-from repositories.artist_repository import ArtistRepository
-from repositories.user_repository import UserRepository
 from sqlalchemy import select
+
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.models.user import UserModel
+from magnify_api.infrastructure.database.repositories.artist_repository import (
+    ArtistRepository,
+)
+from magnify_api.infrastructure.database.repositories.user_repository import (
+    UserRepository,
+)
+from magnify_core.domain.models import Artist, User, UserRole
 
 
 async def test_save_user_persists_user_in_database():

@@ -2,14 +2,18 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from connection import AsyncSessionLocal
 from fastapi.testclient import TestClient
-from models import Artist, Event, EventType, User, UserRole
-from repositories.artist_repository import ArtistRepository
-from repositories.event_repository import EventRepository
 
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.repositories.artist_repository import (
+    ArtistRepository,
+)
+from magnify_api.infrastructure.database.repositories.event_repository import (
+    EventRepository,
+)
 from magnify_api.infrastructure.security.dependencies import get_authenticated_user
 from magnify_api.main import app
+from magnify_core.domain.models import Artist, Event, EventType, User, UserRole
 
 client = TestClient(app)
 

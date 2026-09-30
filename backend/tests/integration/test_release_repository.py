@@ -1,8 +1,10 @@
 from datetime import date
 
-from connection import AsyncSessionLocal
-from models.release import Release, ReleaseType
-from repositories.release_repository import ReleaseRepository
+from magnify_api.infrastructure.database.connection import AsyncSessionLocal
+from magnify_api.infrastructure.database.repositories.release_repository import (
+    ReleaseRepository,
+)
+from magnify_core.domain.models import Release, ReleaseType
 
 
 async def test_save_persists_release_with_tracks():
