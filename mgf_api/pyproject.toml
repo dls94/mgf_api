@@ -1,6 +1,7 @@
 [project]
-name = "magnify-backend"
+name = "mgf_api"
 version = "0.1.0"
+description = "Magnify Music API"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.19.1",
