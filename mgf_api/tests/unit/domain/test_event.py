@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
@@ -48,7 +48,7 @@ def test_event_has_timezone_aware_creation_date():
 
 def test_event_can_be_past():
     event = make_event(
-        event_date=datetime(2026, 1, 1, 20, 0, tzinfo=UTC)
+        event_date=datetime.now(UTC) - timedelta(days=1)
     )
 
     assert event.is_past() is True
@@ -56,7 +56,7 @@ def test_event_can_be_past():
 
 def test_event_can_be_future():
     event = make_event(
-        event_date=datetime(2026, 12, 1, 20, 0, tzinfo=UTC)
+        event_date=datetime.now(UTC) + timedelta(days=1)
     )
 
     assert event.is_past() is False

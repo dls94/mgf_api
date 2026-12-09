@@ -562,7 +562,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.19.1" },
     { name = "argon2-cffi", specifier = ">=25.1.0" },
     { name = "fastapi", specifier = ">=0.140.13" },
-    { name = "mgf-core", editable = "../mgf_core" },
+    { name = "mgf-core", git = "https://github.com/dls94/mgf_core?branch=main" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.13.4" },
     { name = "pyjwt", specifier = ">=2.13.0" },
@@ -583,16 +583,7 @@ dev = [
 [[package]]
 name = "mgf-core"
 version = "0.1.0"
-source = { editable = "../mgf_core" }
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=9.1.1" },
-    { name = "pytest-asyncio", specifier = ">=1.4.0" },
-    { name = "ruff", specifier = ">=0.16.6" },
-]
+source = { git = "https://github.com/dls94/mgf_core?branch=main#69998b930078077ff12697ce4551872a7117a579" }
 
 [[package]]
 name = "packaging"
