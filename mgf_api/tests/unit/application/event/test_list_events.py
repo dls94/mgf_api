@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from magnify_core.application.use_cases.event.list_events import ListEvents
 from magnify_core.domain.models import Event, EventType
@@ -40,11 +40,11 @@ async def test_list_upcoming_events():
 
     past_event = make_event(
         "Concert passé",
-        datetime(2026, 1, 15, 20, 0, tzinfo=UTC),
+        datetime.now(UTC) - timedelta(days=30),
     )
     upcoming_event = make_event(
         "Concert à venir",
-        datetime(2026, 12, 15, 20, 0, tzinfo=UTC),
+        datetime.now(UTC) + timedelta(days=30),
     )
 
     await repository.save(past_event)
