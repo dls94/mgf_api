@@ -439,3 +439,65 @@ def test_update_artist_rejects_invalid_picture_url(authenticated_admin):
         )
 
     assert response.status_code == 422
+
+def _save(artist: Artist) -> None:
+    import asyncio
+
+    async def save() -> None:
+        async with AsyncSessionLocal() as session:
+            await ArtistRepository(session).save(artist)
+
+    asyncio.run(save())
+
+
+def test_list_artists_exposes_former_status_and_includes_former_by_default():
+    current = Artist(name=f"Actuelle {uuid4()}")
+    former = Artist(name=f"Ancien {uuid4()}", is_former=True)
+    _save(current)
+    _save(former)
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/artists")
+
+    by_id = {a["id"]: a for a in response.json()}
+    assert by_id[str(current.id)]["is_former"] is False
+    assert by_id[str(former.id)]["is_former"] is True
+
+
+def test_list_artists_current_only_hides_former_artists():
+    current = Artist(name=f"Actuelle {uuid4()}")
+    former = Artist(name=f"Ancien {uuid4()}", is_former=True)
+    _save(current)
+    _save(former)
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/artists", params={"current_only": "true"})
+
+    ids = {a["id"] for a in response.json()}
+    assert response.status_code == 200
+    assert str(current.id) in ids
+    assert str(former.id) not in ids
+
+
+def test_create_artist_accepts_former_status(authenticated_admin):
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/artists", json={"name": "Ancien créé", "is_former": True}
+        )
+
+    assert response.status_code == 201
+    assert response.json()["is_former"] is True
+
+
+def test_update_artist_toggles_former_status(authenticated_admin):
+    artist = Artist(name=f"Artiste {uuid4()}")
+    _save(artist)
+
+    with TestClient(app) as client:
+        marked = client.patch(f"/api/v1/artists/{artist.id}", json={"is_former": True})
+        unchanged = client.patch(f"/api/v1/artists/{artist.id}", json={"bio": "Bio"})
+        restored = client.patch(f"/api/v1/artists/{artist.id}", json={"is_former": False})
+
+    assert marked.json()["is_former"] is True
+    assert unchanged.json()["is_former"] is True
+    assert restored.json()["is_former"] is False

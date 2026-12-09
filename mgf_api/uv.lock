@@ -583,7 +583,7 @@ dev = [
 [[package]]
 name = "mgf-core"
 version = "0.1.0"
-source = { git = "https://github.com/dls94/mgf_core?branch=main#9c276e12dabcef7b8aaeebf65b0cd50c1638d512" }
+source = { git = "https://github.com/dls94/mgf_core?branch=main#7de6738b98dc3e2491a5a7279454565f402383c0" }
 
 [[package]]
 name = "packaging"
