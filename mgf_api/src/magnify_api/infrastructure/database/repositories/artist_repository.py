@@ -29,6 +29,7 @@ class ArtistRepository(ArtistRepositoryPort):
                 spotify_url=artist.spotify_url,
                 instagram_url=artist.instagram_url,
                 picture_url=artist.picture_url,
+                is_former=artist.is_former,
                 created_at=artist.created_at,
             )
 
@@ -39,6 +40,7 @@ class ArtistRepository(ArtistRepositoryPort):
             artist_model.spotify_url = artist.spotify_url
             artist_model.instagram_url = artist.instagram_url
             artist_model.picture_url = artist.picture_url
+            artist_model.is_former = artist.is_former
 
         await self.session.commit()
 
@@ -61,6 +63,7 @@ class ArtistRepository(ArtistRepositoryPort):
             spotify_url=artist_model.spotify_url,
             instagram_url=artist_model.instagram_url,
             picture_url=artist_model.picture_url,
+            is_former=artist_model.is_former,
             created_at=artist_model.created_at,
         )
 
@@ -79,6 +82,7 @@ class ArtistRepository(ArtistRepositoryPort):
                 spotify_url=artist_model.spotify_url,
                 instagram_url=artist_model.instagram_url,
                 picture_url=artist_model.picture_url,
+                is_former=artist_model.is_former,
                 created_at=artist_model.created_at,
             )
             for artist_model in artist_models

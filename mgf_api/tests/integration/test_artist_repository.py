@@ -123,3 +123,24 @@ async def test_delete_removes_artist():
         result = await repository.get_by_id(artist.id)
 
         assert result is None
+
+async def test_repository_persists_former_status():
+    artist = Artist(name=f"Ancien {uuid4()}", is_former=True)
+
+    async with AsyncSessionLocal() as session:
+        await ArtistRepository(session).save(artist)
+
+    async with AsyncSessionLocal() as session:
+        loaded = await ArtistRepository(session).get_by_id(artist.id)
+        listed = await ArtistRepository(session).list_all()
+
+    assert loaded is not None and loaded.is_former is True
+    assert next(a for a in listed if a.id == artist.id).is_former is True
+
+    artist.update_profile(is_former=False)
+    async with AsyncSessionLocal() as session:
+        await ArtistRepository(session).save(artist)
+    async with AsyncSessionLocal() as session:
+        loaded = await ArtistRepository(session).get_by_id(artist.id)
+
+    assert loaded is not None and loaded.is_former is False

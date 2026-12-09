@@ -28,11 +28,12 @@ router = APIRouter(
 )
 
 
-@router.get("")
+@router.get("", response_model=list[ArtistResponse])
 async def list_artists(
+    current_only: bool = False,
     use_case: ListArtists = Depends(get_list_artists_use_case),
 ) -> list[Artist]:
-    return await use_case.execute()
+    return await use_case.execute(include_former=not current_only)
 
 @router.get("/{artist_id}", response_model=ArtistResponse)
 async def get_artist(
@@ -74,6 +75,7 @@ async def create_artist(
                 if payload.picture_url is not None
                 else None
             ),
+            is_former=payload.is_former,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -107,6 +109,7 @@ async def update_artist(
             if payload.picture_url is not None
             else None
         ),
+        is_former=payload.is_former,
     )
 
     if artist is None:
