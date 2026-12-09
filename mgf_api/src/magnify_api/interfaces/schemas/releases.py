@@ -21,6 +21,8 @@ class ReleaseResponse(BaseModel):
     release_type: ReleaseType
     release_date: date
     cover_url: str | None = None
+    spotify_url: str | None = None
+    is_featured: bool = False
 
 
 class ReleaseUpdate(BaseModel):

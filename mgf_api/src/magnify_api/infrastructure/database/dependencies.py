@@ -3,13 +3,19 @@ from collections.abc import AsyncGenerator
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from magnify_api.infrastructure.config import Settings
+from magnify_api.infrastructure.config import Settings, get_smtp_settings
 from magnify_api.infrastructure.database.connection import AsyncSessionLocal
 from magnify_api.infrastructure.database.repositories.artist_repository import (
     ArtistRepository,
 )
+from magnify_api.infrastructure.database.repositories.contact_message_repository import (
+    ContactMessageRepository,
+)
 from magnify_api.infrastructure.database.repositories.event_repository import (
     EventRepository,
+)
+from magnify_api.infrastructure.database.repositories.news_repository import (
+    NewsRepository,
 )
 from magnify_api.infrastructure.database.repositories.release_repository import (
     ReleaseRepository,
@@ -17,12 +23,21 @@ from magnify_api.infrastructure.database.repositories.release_repository import 
 from magnify_api.infrastructure.database.repositories.user_repository import (
     UserRepository,
 )
+from magnify_api.infrastructure.notifications import (
+    LoggingContactNotifier,
+    SmtpContactNotifier,
+)
 from magnify_api.infrastructure.security.argon2_password_hasher import (
     Argon2PasswordHasher,
 )
 from magnify_api.infrastructure.security.jwt_token_provider import JwtTokenProvider
 from magnify_core.application import GetEvent, GetRelease, ListArtists, UpdateArtist
-from magnify_core.application.ports import ArtistRepositoryPort
+from magnify_core.application.ports import (
+    ArtistRepositoryPort,
+    ContactMessageRepositoryPort,
+    ContactNotifierPort,
+    NewsRepositoryPort,
+)
 from magnify_core.application.ports.event_repository import EventRepositoryPort
 from magnify_core.application.ports.release_repository import ReleaseRepositoryPort
 from magnify_core.application.ports.user_repository import UserRepositoryPort
@@ -32,10 +47,31 @@ from magnify_core.application.use_cases.artist.get_artist import GetArtist
 from magnify_core.application.use_cases.artist.get_current_artist import (
     GetCurrentArtist,
 )
+from magnify_core.application.use_cases.contact import (
+    DeleteContactMessage,
+    GetContactMessage,
+    ListContactMessages,
+    MarkContactMessageAsRead,
+    SubmitContactMessage,
+)
 from magnify_core.application.use_cases.event.create_event import CreateEvent
 from magnify_core.application.use_cases.event.delete_event import DeleteEvent
 from magnify_core.application.use_cases.event.list_events import ListEvents
 from magnify_core.application.use_cases.event.update_event import UpdateEvent
+from magnify_core.application.use_cases.news import (
+    CreateNews,
+    DeleteNews,
+    GetNews,
+    ListNews,
+    PublishNews,
+    UnpublishNews,
+    UpdateNews,
+)
+from magnify_core.application.use_cases.release import (
+    FeatureRelease,
+    GetFeaturedRelease,
+    UnfeatureRelease,
+)
 from magnify_core.application.use_cases.release.create_release import CreateRelease
 from magnify_core.application.use_cases.release.delete_release import DeleteRelease
 from magnify_core.application.use_cases.release.get_current_artist_releases import (
@@ -215,3 +251,125 @@ def get_current_artist_releases_use_case(
     repository: ReleaseRepositoryPort = Depends(get_release_repository),
 ) -> GetCurrentArtistReleases:
     return GetCurrentArtistReleases(repository)
+
+
+def get_featured_release_use_case(
+    repository: ReleaseRepositoryPort = Depends(get_release_repository),
+) -> GetFeaturedRelease:
+    return GetFeaturedRelease(repository)
+
+
+def get_feature_release_use_case(
+    repository: ReleaseRepositoryPort = Depends(get_release_repository),
+) -> FeatureRelease:
+    return FeatureRelease(repository)
+
+
+def get_unfeature_release_use_case(
+    repository: ReleaseRepositoryPort = Depends(get_release_repository),
+) -> UnfeatureRelease:
+    return UnfeatureRelease(repository)
+
+
+def get_news_repository(
+    session: AsyncSession = Depends(get_session),
+) -> NewsRepositoryPort:
+    return NewsRepository(session)
+
+
+def get_create_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> CreateNews:
+    return CreateNews(repository)
+
+
+def get_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> GetNews:
+    return GetNews(repository)
+
+
+def get_list_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> ListNews:
+    return ListNews(repository)
+
+
+def get_update_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> UpdateNews:
+    return UpdateNews(repository)
+
+
+def get_delete_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> DeleteNews:
+    return DeleteNews(repository)
+
+
+def get_publish_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> PublishNews:
+    return PublishNews(repository)
+
+
+def get_unpublish_news_use_case(
+    repository: NewsRepositoryPort = Depends(get_news_repository),
+) -> UnpublishNews:
+    return UnpublishNews(repository)
+
+
+def get_contact_message_repository(
+    session: AsyncSession = Depends(get_session),
+) -> ContactMessageRepositoryPort:
+    return ContactMessageRepository(session)
+
+
+def get_contact_notifier() -> ContactNotifierPort:
+    smtp_settings = get_smtp_settings()
+
+    if smtp_settings is None:
+        return LoggingContactNotifier()
+
+    return SmtpContactNotifier(smtp_settings)
+
+
+def get_submit_contact_message_use_case(
+    repository: ContactMessageRepositoryPort = Depends(
+        get_contact_message_repository
+    ),
+    notifier: ContactNotifierPort = Depends(get_contact_notifier),
+) -> SubmitContactMessage:
+    return SubmitContactMessage(repository, notifier)
+
+
+def get_list_contact_messages_use_case(
+    repository: ContactMessageRepositoryPort = Depends(
+        get_contact_message_repository
+    ),
+) -> ListContactMessages:
+    return ListContactMessages(repository)
+
+
+def get_contact_message_use_case(
+    repository: ContactMessageRepositoryPort = Depends(
+        get_contact_message_repository
+    ),
+) -> GetContactMessage:
+    return GetContactMessage(repository)
+
+
+def get_mark_contact_message_as_read_use_case(
+    repository: ContactMessageRepositoryPort = Depends(
+        get_contact_message_repository
+    ),
+) -> MarkContactMessageAsRead:
+    return MarkContactMessageAsRead(repository)
+
+
+def get_delete_contact_message_use_case(
+    repository: ContactMessageRepositoryPort = Depends(
+        get_contact_message_repository
+    ),
+) -> DeleteContactMessage:
+    return DeleteContactMessage(repository)

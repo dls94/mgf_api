@@ -5,8 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from magnify_api.infrastructure.database.dependencies import (
     get_create_release_use_case,
     get_delete_release_use_case,
+    get_feature_release_use_case,
+    get_featured_release_use_case,
     get_list_releases_use_case,
     get_release_use_case,
+    get_unfeature_release_use_case,
     get_update_release_use_case,
 )
 from magnify_api.infrastructure.security.admin_access import require_admin
@@ -17,6 +20,11 @@ from magnify_api.interfaces.schemas.releases import (
 )
 from magnify_core.application import GetRelease
 from magnify_core.application.exceptions import ArtistNotFoundError
+from magnify_core.application.use_cases.release import (
+    FeatureRelease,
+    GetFeaturedRelease,
+    UnfeatureRelease,
+)
 from magnify_core.application.use_cases.release.create_release import CreateRelease
 from magnify_core.application.use_cases.release.delete_release import DeleteRelease
 from magnify_core.application.use_cases.release.list_releases import ListReleases
@@ -62,6 +70,51 @@ async def create_release(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
+
+@router.get(
+    "/featured",
+    response_model=ReleaseResponse | None,
+)
+async def get_featured_release(
+    use_case: GetFeaturedRelease = Depends(get_featured_release_use_case),
+) -> Release | None:
+    """Sortie « à la une » de la vitrine, ou null s'il n'y en a pas."""
+    return await use_case.execute()
+
+
+@router.put(
+    "/{release_id}/featured",
+    response_model=ReleaseResponse,
+)
+async def feature_release(
+    release_id: UUID,
+    use_case: FeatureRelease = Depends(get_feature_release_use_case),
+    _: User = Depends(require_admin),
+) -> Release:
+    """Met la sortie à la une (et retire la précédente)."""
+    return _release_found(await use_case.execute(release_id))
+
+
+@router.delete(
+    "/{release_id}/featured",
+    response_model=ReleaseResponse,
+)
+async def unfeature_release(
+    release_id: UUID,
+    use_case: UnfeatureRelease = Depends(get_unfeature_release_use_case),
+    _: User = Depends(require_admin),
+) -> Release:
+    return _release_found(await use_case.execute(release_id))
+
+
+def _release_found(release: Release | None) -> Release:
+    if release is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Release not found",
+        )
+
+    return release
 
 @router.get(
     "/{release_id}",
