@@ -5,7 +5,8 @@ from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
-from base import Base
+from magnify_api.infrastructure.database.base import Base
+from magnify_api.infrastructure.database import models  # noqa: F401  (enregistre les tables)
 
 load_dotenv()
 
