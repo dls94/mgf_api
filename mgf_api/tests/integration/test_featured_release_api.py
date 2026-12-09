@@ -18,7 +18,15 @@ def _create_release(title: str) -> dict:
         },
     )
     assert response.status_code == 201
-    return response.json()
+    release_id = response.json()["id"]
+    # Seule une sortie publiée (pochette + au moins un morceau) peut être à la une.
+    client.put(
+        f"/api/v1/admin/releases/{release_id}/tracks",
+        json=[{"title": "Intro", "duration_seconds": 95}],
+    )
+    published = client.post(f"/api/v1/admin/releases/{release_id}/publish")
+    assert published.status_code == 200
+    return published.json()
 
 
 def test_admin_features_a_release(authenticated_admin):

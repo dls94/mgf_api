@@ -54,6 +54,7 @@ from magnify_core.application.use_cases.contact import (
     MarkContactMessageAsRead,
     SubmitContactMessage,
 )
+from magnify_core.application.use_cases.event import PublishEvent, UnpublishEvent
 from magnify_core.application.use_cases.event.create_event import CreateEvent
 from magnify_core.application.use_cases.event.delete_event import DeleteEvent
 from magnify_core.application.use_cases.event.list_events import ListEvents
@@ -70,7 +71,10 @@ from magnify_core.application.use_cases.news import (
 from magnify_core.application.use_cases.release import (
     FeatureRelease,
     GetFeaturedRelease,
+    PublishRelease,
+    ReplaceReleaseTracks,
     UnfeatureRelease,
+    UnpublishRelease,
 )
 from magnify_core.application.use_cases.release.create_release import CreateRelease
 from magnify_core.application.use_cases.release.delete_release import DeleteRelease
@@ -373,3 +377,35 @@ def get_delete_contact_message_use_case(
     ),
 ) -> DeleteContactMessage:
     return DeleteContactMessage(repository)
+
+
+# --- Publication des sorties / événements et morceaux (back-office) ---------
+
+def get_publish_release_use_case(
+    repository: ReleaseRepositoryPort = Depends(get_release_repository),
+) -> PublishRelease:
+    return PublishRelease(repository)
+
+
+def get_unpublish_release_use_case(
+    repository: ReleaseRepositoryPort = Depends(get_release_repository),
+) -> UnpublishRelease:
+    return UnpublishRelease(repository)
+
+
+def get_replace_release_tracks_use_case(
+    repository: ReleaseRepositoryPort = Depends(get_release_repository),
+) -> ReplaceReleaseTracks:
+    return ReplaceReleaseTracks(repository)
+
+
+def get_publish_event_use_case(
+    repository: EventRepositoryPort = Depends(get_event_repository),
+) -> PublishEvent:
+    return PublishEvent(repository)
+
+
+def get_unpublish_event_use_case(
+    repository: EventRepositoryPort = Depends(get_event_repository),
+) -> UnpublishEvent:
+    return UnpublishEvent(repository)
