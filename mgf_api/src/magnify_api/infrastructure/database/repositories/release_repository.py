@@ -31,6 +31,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
                 upc=release.upc,
                 spotify_url=release.spotify_url,
                 is_published=release.is_published,
+                is_featured=release.is_featured,
                 created_at=release.created_at,
             )
             self.session.add(release_model)
@@ -43,6 +44,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
             release_model.upc = release.upc
             release_model.spotify_url = release.spotify_url
             release_model.is_published = release.is_published
+            release_model.is_featured = release.is_featured
 
             release_model.tracks.clear()
 
@@ -77,6 +79,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
             upc=release_model.upc,
             spotify_url=release_model.spotify_url,
             is_published=release_model.is_published,
+            is_featured=release_model.is_featured,
             created_at=release_model.created_at,
         )
 
@@ -142,6 +145,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
             upc=release_model.upc,
             spotify_url=release_model.spotify_url,
             is_published=release_model.is_published,
+            is_featured=release_model.is_featured,
             created_at=release_model.created_at,
         )
 
@@ -166,3 +170,17 @@ class ReleaseRepository(ReleaseRepositoryPort):
         )
 
         return [self._to_domain(model) for model in result.scalars().all()]
+
+    async def get_featured(self) -> Release | None:
+        result = await self.session.execute(
+            select(ReleaseModel)
+            .where(ReleaseModel.is_featured.is_(True))
+            .options(selectinload(ReleaseModel.tracks))
+            .limit(1)
+        )
+        release_model = result.scalar_one_or_none()
+
+        if release_model is None:
+            return None
+
+        return self._to_domain(release_model)
