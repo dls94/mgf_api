@@ -37,7 +37,13 @@ moins de 32 caractères, si `CORS_ALLOWED_ORIGINS` est absent ou contient
 
 | Vitrine (public) | Back-office (admin) |
 | --- | --- |
-| `GET /artists`, `GET /releases`, `GET /events/upcoming` | `POST/PATCH/DELETE` sur ces mêmes ressources |
-| `GET /releases/featured` (sortie à la une ou `null`) | `PUT/DELETE /releases/{id}/featured` |
+| `GET /artists`, `GET /releases`, `GET /events`, `GET /events/upcoming` (sorties et événements publiés uniquement) | `POST/PATCH/DELETE` sur ces mêmes ressources |
+| | `/admin/releases` : liste et détail (brouillons compris), `POST /{id}/publish`, `POST /{id}/unpublish`, `PUT /{id}/tracks` (remplace la liste des morceaux) |
+| | `/admin/events` : liste et détail (brouillons compris), `POST /{id}/publish`, `POST /{id}/unpublish` |
+| `GET /releases/featured` (sortie publiée à la une ou `null`) | `PUT/DELETE /releases/{id}/featured` (sortie publiée uniquement, sinon 409) |
+| | `/users` : liste, création, modification (rôle, artiste lié, actif), suppression |
 | `GET /news`, `GET /news/{id}` (publiées uniquement) | `/admin/news` : liste, création, modification, suppression, `POST /{id}/publish`, `POST /{id}/unpublish` |
 | `POST /contact` (202, pot de miel `website`) | `/admin/contact-messages` : liste, détail, `POST /{id}/read`, suppression |
+
+Une sortie se publie seulement si elle a une pochette et au moins un morceau.
+La dépublier la retire aussi de la une.

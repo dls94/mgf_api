@@ -94,6 +94,7 @@ async def test_get_release():
         release_type=ReleaseType.SINGLE,
         release_date=date(2026, 9, 1),
         cover_url="https://example.com/cover.jpg",
+        is_published=True,
     )
 
     async with AsyncSessionLocal() as session:
@@ -125,12 +126,14 @@ async def test_list_releases():
             release_type=ReleaseType.SINGLE,
             release_date=date(2026, 9, 1),
             cover_url="https://example.com/echo.jpg",
+            is_published=True,
         ),
         Release(
             title="Nuits Magnify",
             release_type=ReleaseType.EP,
             release_date=date(2026, 10, 1),
             cover_url="https://example.com/nuits.jpg",
+            is_published=True,
         ),
     ]
 

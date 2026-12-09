@@ -7,6 +7,8 @@ from magnify_api.infrastructure.database.dependencies import (
     get_delete_event_use_case,
     get_event_use_case,
     get_list_events_use_case,
+    get_publish_event_use_case,
+    get_unpublish_event_use_case,
     get_update_event_use_case,
 )
 from magnify_api.infrastructure.security.admin_access import require_admin
@@ -15,7 +17,7 @@ from magnify_api.interfaces.schemas.events import (
     EventResponse,
     EventUpdate,
 )
-from magnify_core.application import GetEvent
+from magnify_core.application import GetEvent, PublishEvent, UnpublishEvent
 from magnify_core.application.exceptions import ArtistNotFoundError
 from magnify_core.application.use_cases.event.create_event import CreateEvent
 from magnify_core.application.use_cases.event.delete_event import DeleteEvent
@@ -75,7 +77,7 @@ async def create_event(
 async def list_events(
     use_case: ListEvents = Depends(get_list_events_use_case),
 ) -> list[EventResponse]:
-    events = await use_case.execute()
+    events = await use_case.execute_published()
     return [_to_response(event) for event in events]
 
 
@@ -83,7 +85,7 @@ async def list_events(
 async def list_upcoming_events(
     use_case: ListEvents = Depends(get_list_events_use_case),
 ) -> list[EventResponse]:
-    events = await use_case.execute_upcoming()
+    events = await use_case.execute_upcoming_published()
     return [_to_response(event) for event in events]
 
 
@@ -94,7 +96,8 @@ async def get_event(
 ) -> EventResponse:
     event = await use_case.execute(event_id)
 
-    if event is None:
+    # La vitrine ne montre que les événements publiés.
+    if event is None or not event.is_published:
         raise HTTPException(status_code=404, detail="Event not found")
 
     return _to_response(event)
@@ -163,3 +166,57 @@ def _to_response(event: Event) -> EventResponse:
         cover_image_url=event.cover_image_url,
         is_published=event.is_published,
     )
+
+
+# --- Back-office : brouillons compris et publication ------------------------
+
+admin_router = APIRouter(
+    prefix="/api/v1/admin/events",
+    tags=["admin: events"],
+    dependencies=[Depends(require_admin)],
+)
+
+
+@admin_router.get("", response_model=list[EventResponse])
+async def list_all_events(
+    use_case: ListEvents = Depends(get_list_events_use_case),
+) -> list[EventResponse]:
+    events = await use_case.execute()
+    return [_to_response(event) for event in events]
+
+
+@admin_router.get("/{event_id}", response_model=EventResponse)
+async def get_any_event(
+    event_id: UUID,
+    use_case: GetEvent = Depends(get_event_use_case),
+) -> EventResponse:
+    return _to_response(_event_found(await use_case.execute(event_id)))
+
+
+@admin_router.post("/{event_id}/publish", response_model=EventResponse)
+async def publish_event(
+    event_id: UUID,
+    use_case: PublishEvent = Depends(get_publish_event_use_case),
+) -> EventResponse:
+    try:
+        return _to_response(_event_found(await use_case.execute(event_id)))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@admin_router.post("/{event_id}/unpublish", response_model=EventResponse)
+async def unpublish_event(
+    event_id: UUID,
+    use_case: UnpublishEvent = Depends(get_unpublish_event_use_case),
+) -> EventResponse:
+    try:
+        return _to_response(_event_found(await use_case.execute(event_id)))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+def _event_found(event: Event | None) -> Event:
+    if event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    return event

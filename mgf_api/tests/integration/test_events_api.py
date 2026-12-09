@@ -104,6 +104,7 @@ def test_get_event(authenticated_admin):
     )
 
     event_id = create_response.json()["id"]
+    client.post(f"/api/v1/admin/events/{event_id}/publish")
 
     response = client.get(f"/api/v1/events/{event_id}")
 
