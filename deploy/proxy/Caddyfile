@@ -1,0 +1,45 @@
+# Sites servis par le VPS. Le certificat HTTPS de chaque domaine est obtenu
+# et renouvelé automatiquement par Caddy.
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# Préprod : réservée à l'équipe (identifiant + mot de passe).
+preprod.magnifymusic.fr {
+	import security_headers
+	header X-Robots-Tag "noindex, nofollow"
+
+	# L'API reste hors mot de passe : le back-office envoie déjà son propre
+	# jeton de connexion, et les deux ne peuvent pas cohabiter. Ses routes
+	# d'administration restent protégées par ce jeton.
+	handle /api/* {
+		reverse_proxy preprod-api:8000
+	}
+
+	handle {
+		# Fichier créé sur le serveur par ./set-preprod-password.sh
+		import /etc/caddy/auth/preprod.caddy
+		reverse_proxy preprod-front:80
+	}
+}
+
+# Prod : à décommenter le jour de la mise en ligne.
+# magnifymusic.fr {
+# 	import security_headers
+# 	handle /api/* {
+# 		reverse_proxy prod-api:8000
+# 	}
+# 	handle {
+# 		reverse_proxy prod-front:80
+# 	}
+# }
+#
+# www.magnifymusic.fr {
+# 	redir https://magnifymusic.fr{uri} permanent
+# }

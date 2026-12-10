@@ -1,0 +1,31 @@
+# Reverse proxy commun à la préprod et à la prod : HTTPS automatique
+# (Let's Encrypt) et mot de passe sur la préprod.
+name: magnify-proxy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./auth:/etc/caddy/auth:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - edge
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  edge:
+    name: magnify-edge
