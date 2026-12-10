@@ -21,6 +21,7 @@ class UserRepository:
             password_hash=user.password_hash,
             role=user.role.value,
             is_active=user.is_active,
+            is_owner=user.is_owner,
             created_at=user.created_at,
         )
 
@@ -84,5 +85,6 @@ class UserRepository:
             password_hash=model.password_hash,
             role=UserRole(model.role),
             is_active=model.is_active,
+            is_owner=model.is_owner,
             created_at=model.created_at,
         )

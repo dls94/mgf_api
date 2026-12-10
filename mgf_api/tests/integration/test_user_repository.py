@@ -201,3 +201,23 @@ async def test_save_and_get_artist_user_with_artist_id():
     assert result.id == user.id
     assert result.role == UserRole.ARTIST
     assert result.artist_id == artist.id
+
+async def test_owner_flag_round_trips():
+    owner = User(
+        email=f"owner-{uuid4()}@magnify.music",
+        password_hash="hashed-password",
+        is_owner=True,
+    )
+
+    async with AsyncSessionLocal() as session:
+        await UserRepository(session).save(owner)
+
+    try:
+        async with AsyncSessionLocal() as session:
+            found = await UserRepository(session).get_by_id(owner.id)
+
+        assert found is not None
+        assert found.is_owner is True
+    finally:
+        async with AsyncSessionLocal() as session:
+            await UserRepository(session).delete(owner.id)

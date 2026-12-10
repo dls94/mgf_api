@@ -10,6 +10,8 @@ from magnify_core.application.use_cases.user.update_user import UpdateUser
 from magnify_core.domain.models import Artist, User, UserRole
 from tests.fakes.user_repository import InMemoryUserRepository
 
+OWNER = User(email="owner@magnify.music", password_hash="hash", is_owner=True)
+
 
 async def test_update_user():
     repository = InMemoryUserRepository()
@@ -25,6 +27,7 @@ async def test_update_user():
 
     updated_user = await use_case.execute(
         user.id,
+        actor=OWNER,
         email="new-admin@magnify.music",
         role=UserRole.ADMIN,
         is_active=False,
@@ -45,6 +48,7 @@ async def test_update_user_returns_none_when_not_found():
 
     result = await use_case.execute(
         uuid4(),
+        actor=OWNER,
         email="admin@magnify.music",
     )
 
@@ -66,7 +70,7 @@ async def test_update_user_rejects_blank_email():
     import pytest
 
     with pytest.raises(ValueError, match="L'email est obligatoire"):
-        await use_case.execute(user.id, email="   ")
+        await use_case.execute(user.id, actor=OWNER, email="   ")
 
 async def test_update_user_to_artist_requires_artist_id():
     repository = InMemoryUserRepository()
@@ -82,6 +86,7 @@ async def test_update_user_to_artist_requires_artist_id():
 
     with pytest.raises(ValueError, match="doit être associé"):
         await use_case.execute(
+            actor=OWNER,
             user_id=user.id,
             role=UserRole.ARTIST,
         )
@@ -107,6 +112,7 @@ async def test_update_user_to_artist_with_artist_id():
     use_case = UpdateUser(repository, artist_repository)
 
     updated = await use_case.execute(
+        actor=OWNER,
         user_id=user.id,
         role=UserRole.ARTIST,
         artist_id=artist_id,
@@ -133,6 +139,7 @@ async def test_update_artist_user_to_admin_clears_artist_id():
     use_case = UpdateUser(repository, artist_repository)
 
     updated = await use_case.execute(
+        actor=OWNER,
         user_id=user.id,
         role=UserRole.ADMIN,
     )
@@ -157,6 +164,7 @@ async def test_update_artist_user_without_artist_id_keeps_existing_artist_id():
     use_case = UpdateUser(repository, artist_repository)
 
     updated = await use_case.execute(
+        actor=OWNER,
         user_id=user.id,
         email="new-artist@magnify.music",
     )
@@ -182,6 +190,7 @@ async def test_update_user_rejects_unknown_artist():
 
     with pytest.raises(ArtistNotFoundError, match="Artist not found"):
         await use_case.execute(
+            actor=OWNER,
             user_id=user.id,
             artist_id=uuid4(),
             artist_id_provided=True,
@@ -211,6 +220,7 @@ async def test_update_user_accepts_existing_artist():
     use_case = UpdateUser(repository, artist_repository)
 
     result = await use_case.execute(
+        actor=OWNER,
         user_id=user.id,
         artist_id=artist_id,
         artist_id_provided=True,
@@ -239,6 +249,7 @@ async def test_update_artist_user_rejects_null_artist_id():
 
     with pytest.raises(ValueError, match="doit être associé"):
         await use_case.execute(
+            actor=OWNER,
             user_id=user.id,
             artist_id=None,
             artist_id_provided=True,

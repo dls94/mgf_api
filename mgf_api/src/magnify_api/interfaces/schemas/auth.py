@@ -14,6 +14,7 @@ class AuthenticatedUserResponse(BaseModel):
     id: UUID
     email: str
     role: UserRole
+    is_owner: bool = False
 
 
 class TokenResponse(BaseModel):

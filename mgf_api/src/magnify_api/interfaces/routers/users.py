@@ -16,6 +16,7 @@ from magnify_api.infrastructure.security.argon2_password_hasher import (
 )
 from magnify_api.interfaces.schemas.users import UserCreate, UserResponse, UserUpdate
 from magnify_core.application.exceptions import (
+    AdminRightsError,
     ArtistNotFoundError,
     DuplicateUserEmailError,
 )
@@ -64,6 +65,7 @@ async def create_user(
         role=user.role,
         artist_id=user.artist_id,
         is_active=user.is_active,
+        is_owner=user.is_owner,
     )
 
 @router.get("", response_model=list[UserResponse])
@@ -80,6 +82,7 @@ async def list_users(
             role=user.role,
             artist_id=user.artist_id,
             is_active=user.is_active,
+            is_owner=user.is_owner,
         )
         for user in users
     ]
@@ -104,6 +107,7 @@ async def get_user(
         role=user.role,
         artist_id=user.artist_id,
         is_active=user.is_active,
+        is_owner=user.is_owner,
     )
 
 @router.patch("/{user_id}", response_model=UserResponse)
@@ -111,17 +115,23 @@ async def update_user(
     user_id: UUID,
     data: UserUpdate,
     use_case: UpdateUser = Depends(get_update_user_use_case),
-    _: User = Depends(require_admin),
+    current_user: User = Depends(require_admin),
 ) -> UserResponse:
     try:
         user = await use_case.execute(
             user_id=user_id,
+            actor=current_user,
             email=data.email,
             role=data.role,
             artist_id=data.artist_id,
             artist_id_provided="artist_id" in data.model_fields_set,
             is_active=data.is_active,
         )
+    except AdminRightsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
     except DuplicateUserEmailError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -150,15 +160,22 @@ async def update_user(
         role=user.role,
         artist_id=user.artist_id,
         is_active=user.is_active,
+        is_owner=user.is_owner,
     )
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
     user_id: UUID,
     use_case: DeleteUser = Depends(get_delete_user_use_case),
-    _: User = Depends(require_admin),
+    current_user: User = Depends(require_admin),
 ) -> Response:
-    deleted = await use_case.execute(user_id)
+    try:
+        deleted = await use_case.execute(user_id, actor=current_user)
+    except AdminRightsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
 
     if not deleted:
         raise HTTPException(

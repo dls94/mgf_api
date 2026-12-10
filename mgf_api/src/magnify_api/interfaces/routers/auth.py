@@ -52,6 +52,7 @@ async def login(
             id=user.id,
             email=user.email,
             role=user.role,
+            is_owner=user.is_owner,
         ),
     )
 
@@ -66,4 +67,5 @@ async def get_me(
         id=current_user.id,
         email=current_user.email,
         role=current_user.role,
+        is_owner=current_user.is_owner,
     )
