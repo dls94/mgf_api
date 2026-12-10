@@ -1,17 +1,20 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from magnify_api.infrastructure.database.dependencies import (
     get_authenticate_user,
+    get_change_password_use_case,
     get_token_provider,
 )
 from magnify_api.infrastructure.security.dependencies import get_authenticated_user
 from magnify_api.infrastructure.security.jwt_token_provider import JwtTokenProvider
 from magnify_api.interfaces.schemas.auth import (
     AuthenticatedUserResponse,
+    ChangePasswordRequest,
     LoginRequest,
     TokenResponse,
 )
-from magnify_core.application.use_cases.user import AuthenticateUser
+from magnify_core.application.exceptions import InvalidPasswordError
+from magnify_core.application.use_cases.user import AuthenticateUser, ChangePassword
 from magnify_core.domain.models import User
 
 router = APIRouter(
@@ -69,3 +72,23 @@ async def get_me(
         role=current_user.role,
         is_owner=current_user.is_owner,
     )
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(
+    request: ChangePasswordRequest,
+    current_user: User = Depends(get_authenticated_user),
+    use_case: ChangePassword = Depends(get_change_password_use_case),
+) -> Response:
+    try:
+        await use_case.execute(
+            current_user.id,
+            current_password=request.current_password,
+            new_password=request.new_password,
+        )
+    except InvalidPasswordError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

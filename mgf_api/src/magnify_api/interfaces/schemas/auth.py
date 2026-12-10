@@ -5,6 +5,11 @@ from pydantic import BaseModel
 from magnify_core.domain.models import UserRole
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str
