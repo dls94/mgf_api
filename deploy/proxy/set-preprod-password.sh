@@ -10,8 +10,25 @@ printf "Identifiant de la préprod (ex. equipe) : "
 read -r user
 [ -n "$user" ] || { echo "Identifiant vide." >&2; exit 1; }
 
-echo "Choisissez le mot de passe (il ne s'affiche pas) :"
-hash=$(docker run --rm -it caddy:2-alpine caddy hash-password | tr -d '\r' | tail -n 1)
+# Saisie masquée, demandée deux fois.
+ask_password() {
+	printf "%s" "$1"
+	stty -echo
+	read -r value
+	stty echo
+	printf "\n"
+}
+trap 'stty echo' EXIT INT
+
+ask_password "Mot de passe (rien ne s'affiche pendant la frappe) : "
+password=$value
+ask_password "Retapez le mot de passe : "
+[ "$password" = "$value" ] || { echo "Les deux mots de passe sont différents. Relancez le script." >&2; exit 1; }
+[ ${#password} -ge 8 ] || { echo "Mot de passe trop court (8 caractères minimum). Relancez le script." >&2; exit 1; }
+
+echo "Chiffrement du mot de passe..."
+hash=$(printf '%s\n' "$password" | docker run --rm -i caddy:2-alpine caddy hash-password 2>/dev/null | tail -n 1)
+unset password value
 case "$hash" in
 	\$2*) ;;
 	*) echo "Échec de la création du mot de passe." >&2; exit 1 ;;
