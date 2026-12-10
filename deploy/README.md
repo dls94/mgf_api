@@ -97,7 +97,24 @@ Ensuite : <https://preprod.magnifymusic.fr> (mot de passe de la préprod), puis
 
 ## Mettre à jour la préprod
 
-Après la fusion d'une PR sur `main` (API ou front) :
+**Automatique :** à chaque fusion sur `main` de `mgf_api` ou `mgf_frontend`,
+GitHub Actions lance les tests puis, s'ils passent, met à jour la préprod
+(onglet *Actions* du dépôt pour suivre). Une modification de `mgf_core` arrive
+sur la préprod avec la PR `mgf_api` qui met à jour `uv.lock`.
+
+Mise en place (une seule fois) :
+
+1. Sur le serveur : `/opt/magnify/mgf_api/deploy/setup-ci-key.sh`. Le script
+   crée une clé SSH qui ne peut **que** lancer `deploy.sh preprod`, et affiche
+   les deux valeurs à copier.
+2. Dans GitHub, pour `mgf_api` **et** `mgf_frontend` : *Settings › Secrets and
+   variables › Actions › New repository secret*, créer `VPS_SSH_KEY` et
+   `VPS_KNOWN_HOSTS` avec ces valeurs.
+
+Pour retirer cet accès : supprimer la ligne `github-actions-preprod` de
+`~/.ssh/authorized_keys` sur le serveur.
+
+**À la main**, si besoin :
 
 ```bash
 /opt/magnify/mgf_api/deploy/deploy.sh preprod

@@ -1,0 +1,48 @@
+# Met à jour la préprod sur le VPS.
+# La clé SSH utilisée ne peut faire qu'une chose sur le serveur :
+# lancer « deploy.sh preprod » (voir deploy/setup-ci-key.sh).
+name: Déploiement préprod
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-preprod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: preprod
+      url: https://preprod.magnifymusic.fr
+    steps:
+      - name: Préparer la clé SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_KNOWN_HOSTS" ]; then
+            echo "::error::Secrets VPS_SSH_KEY et VPS_KNOWN_HOSTS manquants (voir deploy/README.md)."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Lancer deploy.sh preprod sur le VPS
+        run: ssh -T -i ~/.ssh/deploy_key -o BatchMode=yes ubuntu@146.59.236.188
+
+      - name: Vérifier que l'API répond
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS https://preprod.magnifymusic.fr/api/v1/health; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::L'API de la préprod ne répond pas."
+          exit 1

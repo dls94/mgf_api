@@ -22,6 +22,10 @@ main() {
 		exit 1
 	fi
 
+	# Un seul déploiement à la fois (GitHub peut en lancer deux de suite).
+	exec 9>/tmp/magnify-deploy.lock
+	flock 9
+
 	echo "→ Récupération du code"
 	git -C "$root/mgf_api" pull --ff-only
 	git -C "$root/mgf_frontend" pull --ff-only

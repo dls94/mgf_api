@@ -1,0 +1,47 @@
+# Tests à chaque PR et à chaque fusion sur main.
+# Après une fusion sur main, si les tests passent : mise à jour de la préprod.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mgf_api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: magnify
+          POSTGRES_PASSWORD: magnify
+          POSTGRES_DB: magnify_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U magnify"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://magnify:magnify@localhost:5432/magnify_test
+      JWT_SECRET_KEY: ci-secret
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run alembic upgrade head
+      - run: uv run pytest -q
+
+  deploy-preprod:
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-preprod.yml
+    secrets: inherit
