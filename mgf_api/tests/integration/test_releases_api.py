@@ -559,3 +559,36 @@ async def test_update_release_can_change_artist(authenticated_admin):
 
     assert response.status_code == 200
     assert response.json()["artist_id"] == str(new_artist.id)
+
+async def test_release_smart_link_is_editable_and_public(authenticated_admin):
+    release = Release(
+        title="TVM",
+        release_type=ReleaseType.SINGLE,
+        release_date=date(2025, 10, 31),
+        cover_url="https://example.com/tvm.jpg",
+        is_published=True,
+    )
+
+    async with AsyncSessionLocal() as session:
+        await ReleaseRepository(session).save(release)
+
+    response = client.patch(
+        f"/api/v1/releases/{release.id}",
+        json={"smart_link_url": "https://ampl.ink/paolaadams/release/tvm"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["smart_link_url"] == "https://ampl.ink/paolaadams/release/tvm"
+
+    public = client.get(f"/api/v1/releases/{release.id}")
+
+    assert public.json()["smart_link_url"] == "https://ampl.ink/paolaadams/release/tvm"
+
+
+def test_release_smart_link_must_be_a_url(authenticated_admin):
+    response = client.patch(
+        f"/api/v1/releases/{uuid4()}",
+        json={"smart_link_url": "pas-une-url"},
+    )
+
+    assert response.status_code == 422

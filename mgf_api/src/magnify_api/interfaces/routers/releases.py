@@ -193,6 +193,11 @@ async def update_release(
                 if data.spotify_url is not None
                 else None
             ),
+            smart_link_url=(
+                str(data.smart_link_url)
+                if data.smart_link_url is not None
+                else None
+            ),
         )
     except ArtistNotFoundError as exc:
         raise HTTPException(

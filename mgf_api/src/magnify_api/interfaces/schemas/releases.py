@@ -39,6 +39,7 @@ class ReleaseResponse(BaseModel):
     release_date: date
     cover_url: str | None = None
     spotify_url: str | None = None
+    smart_link_url: str | None = None
     upc: str | None = None
     is_published: bool = False
     is_featured: bool = False
@@ -53,3 +54,4 @@ class ReleaseUpdate(BaseModel):
     cover_url: HttpUrl | None = None
     upc: str | None = None
     spotify_url: HttpUrl | None = None
+    smart_link_url: HttpUrl | None = None
