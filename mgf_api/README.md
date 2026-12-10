@@ -33,6 +33,11 @@ Avec `APP_ENV=production`, l'API refuse de démarrer si `JWT_SECRET_KEY` fait
 moins de 32 caractères, si `CORS_ALLOWED_ORIGINS` est absent ou contient
 `localhost`/`*`, ou si `DATABASE_URL` manque.
 
+## Déploiement
+
+Image Docker : `Dockerfile` (migrations Alembic appliquées au démarrage, sonde
+`GET /api/v1/health`). Préprod et prod sur le VPS : voir [`deploy/README.md`](../deploy/README.md).
+
 ## Routes principales (`/api/v1`)
 
 | Vitrine (public) | Back-office (admin) |

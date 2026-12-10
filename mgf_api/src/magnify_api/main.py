@@ -11,6 +11,7 @@ from magnify_api.interfaces.routers.contact import admin_router as admin_contact
 from magnify_api.interfaces.routers.contact import router as contact_router
 from magnify_api.interfaces.routers.events import admin_router as admin_events_router
 from magnify_api.interfaces.routers.events import router as events_router
+from magnify_api.interfaces.routers.health import router as health_router
 from magnify_api.interfaces.routers.me import router as me_router
 from magnify_api.interfaces.routers.news import admin_router as admin_news_router
 from magnify_api.interfaces.routers.news import router as news_router
@@ -32,6 +33,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(health_router)
 app.include_router(artists_router)
 app.include_router(releases_router)
 app.include_router(events_router)
