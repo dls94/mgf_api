@@ -83,7 +83,11 @@ from magnify_core.application.use_cases.release.get_current_artist_releases impo
 )
 from magnify_core.application.use_cases.release.list_releases import ListReleases
 from magnify_core.application.use_cases.release.update_release import UpdateRelease
-from magnify_core.application.use_cases.user import AuthenticateUser, CreateUser
+from magnify_core.application.use_cases.user import (
+    AuthenticateUser,
+    ChangePassword,
+    CreateUser,
+)
 from magnify_core.application.use_cases.user.delete_user import DeleteUser
 from magnify_core.application.use_cases.user.get_user import GetUser
 from magnify_core.application.use_cases.user.list_users import ListUsers
@@ -224,6 +228,11 @@ def get_create_user_use_case(
 
 def get_password_hasher() -> Argon2PasswordHasher:
     return Argon2PasswordHasher()
+
+def get_change_password_use_case(
+    repository: UserRepositoryPort = Depends(get_user_repository),
+) -> ChangePassword:
+    return ChangePassword(repository, Argon2PasswordHasher())
 
 def get_list_users_use_case(
     repository: UserRepositoryPort = Depends(get_user_repository),
