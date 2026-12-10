@@ -31,6 +31,9 @@ async def create_admin(
         role=UserRole.ADMIN,
     )
 
+    print(f"Compte administrateur créé : {email}")
+
+
 async def main() -> None:
     async with AsyncSessionLocal() as session:
         user_repository = UserRepository(session)

@@ -81,3 +81,18 @@ async def test_main_reports_duplicate_email(capsys):
     captured = capsys.readouterr()
 
     assert "Un utilisateur existe déjà avec cet email." in captured.out
+
+@pytest.mark.asyncio
+async def test_create_admin_confirms_success(capsys):
+    create_user = Mock()
+    create_user.execute = AsyncMock()
+    password_hasher = Mock()
+    password_hasher.hash.return_value = "hashed-password"
+
+    with (
+        patch("scripts.create_admin.input", return_value="admin@magnify.music"),
+        patch("scripts.create_admin.getpass", return_value="super-secret"),
+    ):
+        await create_admin(create_user, password_hasher)
+
+    assert "Compte administrateur créé : admin@magnify.music" in capsys.readouterr().out
