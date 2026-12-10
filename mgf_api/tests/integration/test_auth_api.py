@@ -169,6 +169,22 @@ def test_get_me_returns_authenticated_user():
         assert data["id"] == str(user.id)
         assert data["email"] == user.email
         assert data["role"] == "ADMIN"
+        assert data["is_owner"] is False
+    finally:
+        app.dependency_overrides.clear()
+
+def test_get_me_tells_whether_user_is_owner():
+    owner = User(
+        email="owner@magnify.music",
+        password_hash="hashed-password",
+        is_owner=True,
+    )
+    app.dependency_overrides[get_authenticated_user] = lambda: owner
+
+    try:
+        response = TestClient(app).get("/api/v1/auth/me")
+
+        assert response.json()["is_owner"] is True
     finally:
         app.dependency_overrides.clear()
 

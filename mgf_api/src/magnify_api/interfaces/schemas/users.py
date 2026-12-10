@@ -18,6 +18,7 @@ class UserResponse(BaseModel):
     role: UserRole
     artist_id: UUID | None
     is_active: bool
+    is_owner: bool
 
 
 class UserUpdate(BaseModel):

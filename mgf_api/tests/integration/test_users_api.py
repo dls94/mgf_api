@@ -35,6 +35,25 @@ def authenticated_admin():
     app.dependency_overrides.clear()
 
 
+@pytest.fixture
+def authenticated_owner():
+    owner = User(
+        email=f"owner-{uuid4()}@magnify.music",
+        password_hash="hashed-password",
+        role=UserRole.ADMIN,
+        is_owner=True,
+    )
+
+    async def fake_authenticated_user() -> User:
+        return owner
+
+    app.dependency_overrides[get_authenticated_user] = fake_authenticated_user
+
+    yield owner
+
+    app.dependency_overrides.clear()
+
+
 def test_create_user(authenticated_admin):
     email = f"new-user-{uuid4()}@magnify.music"
 
@@ -198,7 +217,7 @@ def test_update_user(authenticated_admin):
     assert data["email"] == updated_email
     assert data["role"] == "ADMIN"
 
-def test_update_user_to_artist_requires_artist_id(authenticated_admin):
+def test_update_user_to_artist_requires_artist_id(authenticated_owner):
     email = f"user-{uuid4()}@magnify.music"
 
     create_response = client.post(
@@ -224,7 +243,7 @@ def test_update_user_to_artist_requires_artist_id(authenticated_admin):
     assert "doit être associé" in response.json()["detail"]
 
 @pytest.mark.asyncio
-async def test_update_user_to_artist_with_artist_id(authenticated_admin):
+async def test_update_user_to_artist_with_artist_id(authenticated_owner):
     email = f"user-{uuid4()}@magnify.music"
     artist_id = uuid4()
 
@@ -307,7 +326,7 @@ async def test_update_artist_user_to_admin_clears_artist_id(authenticated_admin)
     assert data["role"] == "ADMIN"
     assert data["artist_id"] is None
 
-def test_delete_user(authenticated_admin):
+def test_delete_user(authenticated_owner):
     email = f"user-{uuid4()}@magnify.music"
 
     create_response = client.post(
@@ -859,3 +878,77 @@ async def test_delete_artist_returns_409_when_referenced_by_user(
             "à des données existantes."
         )
     }
+
+def _create_admin_account() -> str:
+    response = client.post(
+        "/api/v1/users",
+        json={
+            "email": f"admin-{uuid4()}@magnify.music",
+            "password": "password123",
+            "role": "ADMIN",
+        },
+    )
+    assert response.status_code == 201
+    assert response.json()["is_owner"] is False
+    return response.json()["id"]
+
+
+def test_non_owner_admin_can_create_an_admin(authenticated_admin):
+    _create_admin_account()
+
+
+def test_non_owner_admin_cannot_deactivate_an_admin(authenticated_admin):
+    user_id = _create_admin_account()
+
+    response = client.patch(f"/api/v1/users/{user_id}", json={"is_active": False})
+
+    assert response.status_code == 403
+    assert "Seul le propriétaire" in response.json()["detail"]
+    assert client.get(f"/api/v1/users/{user_id}").json()["is_active"] is True
+
+
+def test_non_owner_admin_cannot_delete_an_admin(authenticated_admin):
+    user_id = _create_admin_account()
+
+    response = client.delete(f"/api/v1/users/{user_id}")
+
+    assert response.status_code == 403
+    assert client.get(f"/api/v1/users/{user_id}").status_code == 200
+
+
+def test_owner_can_deactivate_an_admin(authenticated_owner):
+    user_id = _create_admin_account()
+
+    response = client.patch(f"/api/v1/users/{user_id}", json={"is_active": False})
+
+    assert response.status_code == 200
+    assert response.json()["is_active"] is False
+
+
+@pytest.mark.asyncio
+async def test_owner_account_is_protected(authenticated_admin):
+    from magnify_api.infrastructure.database.repositories.user_repository import (
+        UserRepository,
+    )
+
+    owner = User(
+        email=f"owner-{uuid4()}@magnify.music",
+        password_hash="hashed-password",
+        is_owner=True,
+    )
+    async with AsyncSessionLocal() as session:
+        await UserRepository(session).save(owner)
+
+    try:
+        assert client.get(f"/api/v1/users/{owner.id}").json()["is_owner"] is True
+
+        patch = client.patch(
+            f"/api/v1/users/{owner.id}", json={"email": "x@magnify.music"}
+        )
+        assert patch.status_code == 403
+
+        delete = client.delete(f"/api/v1/users/{owner.id}")
+        assert delete.status_code == 403
+    finally:
+        async with AsyncSessionLocal() as session:
+            await UserRepository(session).delete(owner.id)
