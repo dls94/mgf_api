@@ -56,6 +56,11 @@ class ReleaseModel(Base):
         nullable=True,
     )
 
+    smart_link_url: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
     is_published: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

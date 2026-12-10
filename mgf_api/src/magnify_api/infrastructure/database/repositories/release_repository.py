@@ -30,6 +30,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
                 cover_url=release.cover_url,
                 upc=release.upc,
                 spotify_url=release.spotify_url,
+                smart_link_url=release.smart_link_url,
                 is_published=release.is_published,
                 is_featured=release.is_featured,
                 created_at=release.created_at,
@@ -43,6 +44,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
             release_model.cover_url = release.cover_url
             release_model.upc = release.upc
             release_model.spotify_url = release.spotify_url
+            release_model.smart_link_url = release.smart_link_url
             release_model.is_published = release.is_published
             release_model.is_featured = release.is_featured
 
@@ -78,6 +80,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
             cover_url=release_model.cover_url,
             upc=release_model.upc,
             spotify_url=release_model.spotify_url,
+            smart_link_url=release_model.smart_link_url,
             is_published=release_model.is_published,
             is_featured=release_model.is_featured,
             created_at=release_model.created_at,
@@ -144,6 +147,7 @@ class ReleaseRepository(ReleaseRepositoryPort):
             cover_url=release_model.cover_url,
             upc=release_model.upc,
             spotify_url=release_model.spotify_url,
+            smart_link_url=release_model.smart_link_url,
             is_published=release_model.is_published,
             is_featured=release_model.is_featured,
             created_at=release_model.created_at,
