@@ -14,11 +14,17 @@ from magnify_api.infrastructure.database.repositories.contact_message_repository
 from magnify_api.infrastructure.database.repositories.event_repository import (
     EventRepository,
 )
+from magnify_api.infrastructure.database.repositories.moment_repository import (
+    MomentRepository,
+)
 from magnify_api.infrastructure.database.repositories.news_repository import (
     NewsRepository,
 )
 from magnify_api.infrastructure.database.repositories.release_repository import (
     ReleaseRepository,
+)
+from magnify_api.infrastructure.database.repositories.site_page_repository import (
+    SitePageRepository,
 )
 from magnify_api.infrastructure.database.repositories.user_repository import (
     UserRepository,
@@ -39,7 +45,9 @@ from magnify_core.application.ports import (
     NewsRepositoryPort,
 )
 from magnify_core.application.ports.event_repository import EventRepositoryPort
+from magnify_core.application.ports.moment_repository import MomentRepositoryPort
 from magnify_core.application.ports.release_repository import ReleaseRepositoryPort
+from magnify_core.application.ports.site_page_repository import SitePageRepositoryPort
 from magnify_core.application.ports.user_repository import UserRepositoryPort
 from magnify_core.application.use_cases.artist.create_artist import CreateArtist
 from magnify_core.application.use_cases.artist.delete_artist import DeleteArtist
@@ -418,3 +426,15 @@ def get_unpublish_event_use_case(
     repository: EventRepositoryPort = Depends(get_event_repository),
 ) -> UnpublishEvent:
     return UnpublishEvent(repository)
+
+
+def get_moment_repository(
+    session: AsyncSession = Depends(get_session),
+) -> MomentRepositoryPort:
+    return MomentRepository(session)
+
+
+def get_site_page_repository(
+    session: AsyncSession = Depends(get_session),
+) -> SitePageRepositoryPort:
+    return SitePageRepository(session)
