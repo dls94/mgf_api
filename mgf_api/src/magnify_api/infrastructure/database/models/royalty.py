@@ -23,7 +23,7 @@ class RoyaltyLineModel(Base):
 
     __tablename__ = "royalty_lines"
     __table_args__ = (
-        Index("ix_royalty_lines_date_inserted", "date_inserted"),
+        Index("ix_royalty_lines_distributor_date_inserted", "distributor", "date_inserted"),
         Index("ix_royalty_lines_sale_month", "sale_month"),
         Index("ix_royalty_lines_artist_name", "artist_name"),
     )
@@ -42,6 +42,11 @@ class RoyaltyLineModel(Base):
     source_type: Mapped[str] = mapped_column(Text, nullable=False)
     country: Mapped[str] = mapped_column(Text, nullable=False)
     earnings_usd: Mapped[Decimal] = mapped_column(Numeric(24, 12), nullable=False)
+    distributor: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="DistroKid"
+    )
+    # Euros d'origine (iMusician). NULL : conversion des dollars au taux BCE.
+    earnings_eur: Mapped[Decimal | None] = mapped_column(Numeric(24, 12), nullable=True)
 
 
 class RoyaltyImportModel(Base):
@@ -56,6 +61,9 @@ class RoyaltyImportModel(Base):
     total_earnings_usd: Mapped[Decimal] = mapped_column(Numeric(24, 12), nullable=False)
     imported_by: Mapped[UUID | None] = mapped_column(
         PostgreSQLUUID(as_uuid=True), nullable=True
+    )
+    distributor: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="DistroKid"
     )
     imported_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False

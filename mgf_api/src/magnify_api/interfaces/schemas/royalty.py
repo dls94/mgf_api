@@ -15,6 +15,7 @@ class RoyaltyImportResponse(BaseModel):
     last_date_inserted: date
     total_earnings_usd: float
     imported_by: UUID | None
+    distributor: str
     imported_at: datetime
 
 
@@ -49,4 +50,5 @@ class RoyaltyDashboardResponse(BaseModel):
     by_track: list[RoyaltyBucketResponse]
     by_store: list[RoyaltyBucketResponse]
     by_country: list[RoyaltyBucketResponse]
+    by_distributor: list[RoyaltyBucketResponse]
     estimated_months: list[str]
