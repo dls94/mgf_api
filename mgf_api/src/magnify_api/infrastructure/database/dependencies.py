@@ -23,12 +23,16 @@ from magnify_api.infrastructure.database.repositories.news_repository import (
 from magnify_api.infrastructure.database.repositories.release_repository import (
     ReleaseRepository,
 )
+from magnify_api.infrastructure.database.repositories.royalty_repository import (
+    RoyaltyRepository,
+)
 from magnify_api.infrastructure.database.repositories.site_page_repository import (
     SitePageRepository,
 )
 from magnify_api.infrastructure.database.repositories.user_repository import (
     UserRepository,
 )
+from magnify_api.infrastructure.exchange_rates import EcbExchangeRateProvider
 from magnify_api.infrastructure.notifications import (
     LoggingContactNotifier,
     SmtpContactNotifier,
@@ -42,7 +46,9 @@ from magnify_core.application.ports import (
     ArtistRepositoryPort,
     ContactMessageRepositoryPort,
     ContactNotifierPort,
+    ExchangeRateProviderPort,
     NewsRepositoryPort,
+    RoyaltyRepositoryPort,
 )
 from magnify_core.application.ports.event_repository import EventRepositoryPort
 from magnify_core.application.ports.moment_repository import MomentRepositoryPort
@@ -438,3 +444,13 @@ def get_site_page_repository(
     session: AsyncSession = Depends(get_session),
 ) -> SitePageRepositoryPort:
     return SitePageRepository(session)
+
+
+def get_royalty_repository(
+    session: AsyncSession = Depends(get_session),
+) -> RoyaltyRepositoryPort:
+    return RoyaltyRepository(session)
+
+
+def get_exchange_rate_provider() -> ExchangeRateProviderPort:
+    return EcbExchangeRateProvider()

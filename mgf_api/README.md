@@ -49,6 +49,17 @@ Image Docker : `Dockerfile` (migrations Alembic appliquées au démarrage, sonde
 | | `/users` : liste, création, modification (rôle, artiste lié, actif), suppression |
 | `GET /news`, `GET /news/{id}` (publiées uniquement) | `/admin/news` : liste, création, modification, suppression, `POST /{id}/publish`, `POST /{id}/unpublish` |
 | `POST /contact` (202, pot de miel `website`) | `/admin/contact-messages` : liste, détail, `POST /{id}/read`, suppression |
+| | `/admin/royalties` : `POST /imports?filename=…` (corps = CSV DistroKid brut), `GET /imports`, `GET /dashboard`, `GET /export` (filtres `start`, `end` en AAAA-MM, `artist`, `upc`, `isrc`, `store`, `country`) |
 
 Une sortie se publie seulement si elle a une pochette et au moins un morceau.
 La dépublier la retire aussi de la une.
+
+### Revenus DistroKid
+
+Le back-office importe l'export « Excruciating detail » de DistroKid.
+Anti-doublon : chaque « Date Inserted » du fichier remplace les lignes déjà
+importées avec cette date, on peut donc réimporter tout l'historique.
+Les montants restent en USD et sont convertis en euros au taux moyen mensuel
+de la BCE du mois de vente (`data-api.ecb.europa.eu`, appelé à l'import, taux
+mis en cache dans `exchange_rates`). Un mois pas encore publié par la BCE
+reprend le dernier taux connu, marqué « estimé », et sera corrigé au prochain import.
