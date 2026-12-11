@@ -54,12 +54,14 @@ Image Docker : `Dockerfile` (migrations Alembic appliquées au démarrage, sonde
 Une sortie se publie seulement si elle a une pochette et au moins un morceau.
 La dépublier la retire aussi de la une.
 
-### Revenus DistroKid
+### Revenus (DistroKid, iMusician)
 
-Le back-office importe l'export « Excruciating detail » de DistroKid.
-Anti-doublon : chaque « Date Inserted » du fichier remplace les lignes déjà
+Le back-office importe l'export « Excruciating detail » de DistroKid et les relevés de ventes iMusician (format reconnu automatiquement).
+Anti-doublon, par distributeur : chaque « Date Inserted » DistroKid (ou mois de relevé iMusician) du fichier remplace les lignes déjà
 importées avec cette date, on peut donc réimporter tout l'historique.
-Les montants restent en USD et sont convertis en euros au taux moyen mensuel
+Les montants DistroKid restent en USD et sont convertis en euros au taux moyen mensuel
 de la BCE du mois de vente (`data-api.ecb.europa.eu`, appelé à l'import, taux
 mis en cache dans `exchange_rates`). Un mois pas encore publié par la BCE
 reprend le dernier taux connu, marqué « estimé », et sera corrigé au prochain import.
+Les relevés iMusician sont déjà en euros : ils sont gardés tels quels (`earnings_eur`),
+et l'équivalent en dollars est calculé avec le même taux.

@@ -40,12 +40,20 @@ _LINE_FIELDS = (
     "source_type",
     "country",
     "earnings_usd",
+    "distributor",
+    "earnings_eur",
 )
 
 _quantity = func.coalesce(func.sum(_LINE.quantity), 0)
 _usd = func.coalesce(func.sum(_LINE.earnings_usd), 0)
 # Chaque ligne est convertie avec le taux de son mois de vente.
-_eur = func.coalesce(func.sum(_LINE.earnings_usd / _RATE.usd_per_eur), 0)
+# Montant natif en euros s'il existe (iMusician).
+_eur = func.coalesce(
+    func.sum(
+        func.coalesce(_LINE.earnings_eur, _LINE.earnings_usd / _RATE.usd_per_eur)
+    ),
+    0,
+)
 
 
 class RoyaltyRepository(RoyaltyRepositoryPort):
@@ -60,7 +68,10 @@ class RoyaltyRepository(RoyaltyRepositoryPort):
     ) -> RoyaltyImport:
         try:
             result = await self.session.execute(
-                delete(_LINE).where(_LINE.date_inserted.in_(list(dates_inserted)))
+                delete(_LINE).where(
+                    _LINE.distributor == record.distributor,
+                    _LINE.date_inserted.in_(list(dates_inserted)),
+                )
             )
             record.replaced_line_count = result.rowcount or 0
 
@@ -80,6 +91,7 @@ class RoyaltyRepository(RoyaltyRepositoryPort):
                     last_date_inserted=record.last_date_inserted,
                     total_earnings_usd=record.total_earnings_usd,
                     imported_by=record.imported_by,
+                    distributor=record.distributor,
                     imported_at=record.imported_at,
                 )
             )
@@ -104,6 +116,7 @@ class RoyaltyRepository(RoyaltyRepositoryPort):
                 last_date_inserted=model.last_date_inserted,
                 total_earnings_usd=model.total_earnings_usd,
                 imported_by=model.imported_by,
+                distributor=model.distributor,
                 imported_at=model.imported_at,
             )
             for model in result.scalars().all()
@@ -157,6 +170,7 @@ class RoyaltyRepository(RoyaltyRepositoryPort):
                 RoyaltyDimension.ARTIST: _LINE.artist_name,
                 RoyaltyDimension.STORE: _LINE.store,
                 RoyaltyDimension.COUNTRY: _LINE.country,
+                RoyaltyDimension.DISTRIBUTOR: _LINE.distributor,
             }[dimension]
             label = func.min(key)
 
@@ -239,6 +253,7 @@ def _filtered(query: Select, filters: RoyaltyFilters) -> Select:
         (_LINE.isrc, filters.isrc),
         (_LINE.store, filters.store),
         (_LINE.country, filters.country),
+        (_LINE.distributor, filters.distributor),
     ):
         if value is not None:
             query = query.where(column == value)

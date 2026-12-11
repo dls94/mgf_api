@@ -218,3 +218,44 @@ async def test_ecb_provider_builds_the_monthly_url():
     assert rates == []
     assert "M.USD.EUR.SP00.A" in calls[0]
     assert "startPeriod=2026-06&endPeriod=2026-10" in calls[0]
+
+
+IMUSICIAN_HEADER = (
+    '"Sales date","Statement date",Artist,"Release title",Barcode,Label,ISRC,'
+    '"Track title","Track version",Shop,"Transaction type",Country,Quantity,'
+    '"Revenue EUR"'
+)
+
+
+def im_report(*rows) -> bytes:
+    return ("\n".join((IMUSICIAN_HEADER, *rows)) + "\n").encode()
+
+
+def im_row(statement="2026-10", eur="0.80", shop="Spotify", barcode="4061798917303"):
+    return (
+        f'2026-09,{statement},"Roxy Olua","Na Longi",{barcode},"Magnify Music",'
+        f'FR9W12103915,"Na Longi",,{shop},Stream,"Great Britain",4,{eur}'
+    )
+
+
+def test_imusician_statement_is_recognised_and_kept_in_euros(provider):
+    _import(report(row(usd="1.10")))  # 1 € en octobre
+
+    response = _import(im_report(im_row(), im_row(shop="YouTube Content ID", barcode="")))
+    assert response.status_code == 201, response.text
+    assert response.json()["distributor"] == "iMusician"
+    _import(im_report(im_row(), im_row(shop="YouTube Content ID", barcode="")))
+
+    dashboard = client.get(f"{URL}/dashboard").json()
+    assert dashboard["totals"]["line_count"] == 3
+    assert dashboard["totals"]["earnings_eur"] == pytest.approx(2.6)
+    assert [b["key"] for b in dashboard["by_distributor"]] == ["iMusician", "DistroKid"]
+    assert "GB" in [b["key"] for b in dashboard["by_country"]]
+
+    only = client.get(f"{URL}/dashboard", params={"distributor": "iMusician"}).json()
+    assert only["totals"]["earnings_eur"] == pytest.approx(1.6)
+    assert only["totals"]["earnings_usd"] == pytest.approx(2.0)  # 1,25 $/€ en sept.
+    assert only["by_release"][0]["key"] == "4061798917303"
+
+    export = client.get(f"{URL}/export", params={"distributor": "iMusician"}).text
+    assert "iMusician" in export.splitlines()[1]

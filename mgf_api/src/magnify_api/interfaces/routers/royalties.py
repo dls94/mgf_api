@@ -1,4 +1,4 @@
-"""Revenus DistroKid : import des rapports et dashboard (administrateurs uniquement)."""
+"""Revenus (DistroKid, iMusician) : import des relevés et dashboard (admins uniquement)."""
 
 import re
 from datetime import date
@@ -49,7 +49,7 @@ async def import_report(
     repository: RoyaltyRepositoryPort = Depends(get_royalty_repository),
     rate_provider: ExchangeRateProviderPort = Depends(get_exchange_rate_provider),
 ) -> RoyaltyImport:
-    """Corps de la requête : le fichier CSV/TSV DistroKid brut."""
+    """Corps de la requête : le fichier brut (DistroKid ou iMusician, reconnu seul)."""
     body = await request.body()
     if len(body) > MAX_REPORT_BYTES:
         raise HTTPException(
@@ -83,6 +83,7 @@ def get_filters(
     isrc: str | None = None,
     store: str | None = None,
     country: str | None = None,
+    distributor: str | None = None,
 ) -> RoyaltyFilters:
     try:
         return RoyaltyFilters(
@@ -93,6 +94,7 @@ def get_filters(
             isrc=isrc or None,
             store=store or None,
             country=country or None,
+            distributor=distributor or None,
         )
     except ValueError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
