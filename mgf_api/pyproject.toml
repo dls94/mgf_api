@@ -46,4 +46,4 @@ extend-exclude = ["alembic/versions"]
 "alembic/env.py" = ["I001"]
 
 [tool.uv.sources]
-mgf-core = { git = "https://github.com/dls94/mgf_core", branch = "claude/project-thread-6l6egg" }
+mgf-core = { git = "https://github.com/dls94/mgf_core", branch = "main" }
