@@ -74,6 +74,7 @@ async def create_news(
             title=data.title,
             content=data.content,
             cover_image_url=data.cover_image_url,
+            link_url=data.link_url,
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
@@ -100,6 +101,8 @@ async def update_news(
             content=data.content,
             cover_image_url=data.cover_image_url,
             cover_image_url_provided="cover_image_url" in data.model_fields_set,
+            link_url=data.link_url,
+            link_url_provided="link_url" in data.model_fields_set,
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc

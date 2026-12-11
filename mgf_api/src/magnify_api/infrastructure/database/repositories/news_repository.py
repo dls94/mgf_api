@@ -22,6 +22,7 @@ class NewsRepository(NewsRepositoryPort):
         news_model.title = news.title
         news_model.content = news.content
         news_model.cover_image_url = news.cover_image_url
+        news_model.link_url = news.link_url
         news_model.is_published = news.is_published
         news_model.published_at = news.published_at
 
@@ -71,6 +72,7 @@ class NewsRepository(NewsRepositoryPort):
             title=news_model.title,
             content=news_model.content,
             cover_image_url=news_model.cover_image_url,
+            link_url=news_model.link_url,
             is_published=news_model.is_published,
             published_at=news_model.published_at,
             created_at=news_model.created_at,

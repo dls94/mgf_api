@@ -131,3 +131,18 @@ def test_admin_news_routes_require_authentication():
 def test_artist_cannot_manage_news(authenticated_artist):
     assert client.get("/api/v1/admin/news").status_code == 403
     assert client.post("/api/v1/admin/news", json=NEWS_PAYLOAD).status_code == 403
+
+
+def test_news_link_is_saved_shown_publicly_and_can_be_cleared(authenticated_admin):
+    news = _create_news(link_url="https://www.youtube.com/@magnifymusic")
+    assert news["link_url"] == "https://www.youtube.com/@magnifymusic"
+
+    client.post(f"/api/v1/admin/news/{news['id']}/publish")
+    public = client.get(f"/api/v1/news/{news['id']}")
+    assert public.json()["link_url"] == "https://www.youtube.com/@magnifymusic"
+
+    kept = client.patch(f"/api/v1/admin/news/{news['id']}", json={"title": "Autre"})
+    assert kept.json()["link_url"] == "https://www.youtube.com/@magnifymusic"
+
+    cleared = client.patch(f"/api/v1/admin/news/{news['id']}", json={"link_url": None})
+    assert cleared.json()["link_url"] is None
