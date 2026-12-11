@@ -21,6 +21,7 @@ from magnify_api.interfaces.routers.releases import (
     admin_router as admin_releases_router,
 )
 from magnify_api.interfaces.routers.releases import router as releases_router
+from magnify_api.interfaces.routers.royalties import router as royalties_router
 from magnify_api.interfaces.routers.site_pages import admin_router as admin_pages_router
 from magnify_api.interfaces.routers.site_pages import router as pages_router
 from magnify_api.interfaces.routers.users import router as users_router
@@ -54,3 +55,4 @@ app.include_router(admin_releases_router)
 app.include_router(admin_events_router)
 app.include_router(contact_router)
 app.include_router(admin_contact_router)
+app.include_router(royalties_router)
