@@ -562,7 +562,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.19.1" },
     { name = "argon2-cffi", specifier = ">=25.1.0" },
     { name = "fastapi", specifier = ">=0.140.13" },
-    { name = "mgf-core", git = "https://github.com/dls94/mgf_core?branch=claude%2Fproject-thread-6l6egg" },
+    { name = "mgf-core", git = "https://github.com/dls94/mgf_core?branch=main" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.13.4" },
     { name = "pyjwt", specifier = ">=2.13.0" },
@@ -583,7 +583,7 @@ dev = [
 [[package]]
 name = "mgf-core"
 version = "0.1.0"
-source = { git = "https://github.com/dls94/mgf_core?branch=claude%2Fproject-thread-6l6egg#6d007878db7325ec6359097622647559496deef3" }
+source = { git = "https://github.com/dls94/mgf_core?branch=main#97b88e42de2ab7ac24abcab16928bdc08e1da8f3" }
 
 [[package]]
 name = "packaging"
